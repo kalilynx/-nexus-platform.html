@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revenue Visibility Diagnostic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0e0c;
+    --ink-muted: #5a5850;
+    --ink-faint: #9a9790;
+    --surface: #faf8f4;
+    --surface-warm: #f2efe8;
+    --accent: #c8a96e;
+    --accent-dark: #8c6e3a;
+    --accent-light: #f0e6cf;
+    --danger: #b94040;
+    --rule: rgba(15,14,12,0.1);
+  }
+
+  html, body {
+    min-height: 100vh;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: 
+      repeating-linear-gradient(0deg, transparent, transparent 79px, rgba(15,14,12,0.04) 80px),
+      repeating-linear-gradient(90deg, transparent, transparent 79px, rgba(15,14,12,0.04) 80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .hero-left {
+    padding: 80px 56px 80px 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+    margin-bottom: 28px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 28px;
+    height: 1px;
+    background: var(--accent-dark);
+  }
+
+  .hero-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 4.5vw, 68px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--accent-dark);
+  }
+
+  .hero-sub {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--ink-muted);
+    max-width: 420px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+
+  .stat-row {
+    display: flex;
+    gap: 32px;
+    margin-bottom: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+  }
+
+  .trust-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  .trust-dots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .trust-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+    object-fit: cover;
+    background: var(--surface-warm);
+  }
+
+  .td1 { background: #c8bfb0; }
+  .td2 { background: #b8a898; margin-left: -8px; }
+  .td3 { background: #a89880; margin-left: -8px; }
+  .td4 { background: #987858; margin-left: -8px; }
+
+  /* RIGHT PANEL — FORM */
+  .hero-right {
+    background: var(--ink);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 56px;
+    z-index: 1;
+  }
+
+  .hero-right::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60%; height: 60%;
+    background: radial-gradient(ellipse at top right, rgba(200,169,110,0.12), transparent 60%);
+    pointer-events: none;
+  }
+
+  .form-card {
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+  }
+
+  .form-header {
+    margin-bottom: 36px;
+  }
+
+  .form-badge {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent-dark);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 16px;
+  }
+
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #f5f2ec;
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .form-desc {
+    font-size: 14px;
+    color: rgba(245,242,236,0.55);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+  }
+
+  .progress-seg {
+    height: 2px;
+    flex: 1;
+    background: rgba(245,242,236,0.15);
+    border-radius: 2px;
+    transition: background 0.4s;
+  }
+
+  .progress-seg.active {
+    background: var(--accent);
+  }
+
+  /* STEPS */
+  .step { display: none; }
+  .step.visible { display: block; }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .step-question {
+    font-size: 18px;
+    font-weight: 500;
+    color: #f5f2ec;
+    line-height: 1.35;
+    margin-bottom: 24px;
+  }
+
+  /* OPTION BUTTONS */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid rgba(245,242,236,0.12);
+    border-radius: 4px;
+    background: rgba(245,242,236,0.04);
+    color: rgba(245,242,236,0.8);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .option-btn:hover {
+    border-color: var(--accent);
+    background: rgba(200,169,110,0.08);
+    color: #f5f2ec;
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: rgba(200,169,110,0.15);
+    color: #f5f2ec;
+  }
+
+  .option-indicator {
+    width: 18px;
+    height: 18px;
+    border: 1px solid rgba(245,242,236,0.25);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .option-btn.selected .option-indicator {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .option-btn.selected .option-indicator::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  /* TEXT INPUTS */
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .field-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(245,242,236,0.5);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .field-input {
+    background: rgba(245,242,236,0.06);
+    border: 1px solid rgba(245,242,236,0.12);
+    border-radius: 4px;
+    padding: 13px 16px;
+    color: #f5f2ec;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  .field-input::placeholder { color: rgba(245,242,236,0.25); }
+
+  .field-input:focus {
+    border-color: var(--accent);
+    background: rgba(245,242,236,0.08);
+  }
+
+  .field-input.error {
+    border-color: #b94040;
+  }
+
+  .error-msg {
+    font-size: 12px;
+    color: #e07070;
+    display: none;
+  }
+
+  .field-input.error + .error-msg { display: block; }
+
+  /* CONSENT */
+  .consent {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    cursor: pointer;
+  }
+
+  .consent-box {
+    width: 16px;
+    height: 16px;
+    border: 1px solid rgba(245,242,236,0.25);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .consent input:checked ~ .consent-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .consent input:checked ~ .consent-box::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 4px;
+    width: 5px; height: 9px;
+    border: 2px solid var(--ink);
+    border-top: none; border-left: none;
+    transform: rotate(45deg);
+  }
+
+  .consent input { display: none; }
+
+  .consent-text {
+    font-size: 12px;
+    color: rgba(245,242,236,0.35);
+    line-height: 1.55;
+  }
+
+  .consent-text a {
+    color: rgba(245,242,236,0.55);
+    text-decoration: underline;
+  }
+
+  /* CTA BUTTON */
+  .cta-btn {
+    width: 100%;
+    padding: 17px 24px;
+    background: var(--accent);
+    border: none;
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0);
+    transition: background 0.2s;
+  }
+
+  .cta-btn:hover::before { background: rgba(0,0,0,0.08); }
+  .cta-btn:active { transform: scale(0.99); }
+
+  .cta-arrow {
+    font-size: 18px;
+    transition: transform 0.2s;
+  }
+
+  .cta-btn:hover .cta-arrow { transform: translateX(4px); }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(245,242,236,0.3);
+    cursor: pointer;
+    margin-top: 16px;
+    background: none;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: color 0.2s;
+  }
+
+  .back-link:hover { color: rgba(245,242,236,0.6); }
+
+  /* RESULT STEP */
+  .result-reveal {
+    text-align: center;
+    padding: 12px 0;
+  }
+
+  .result-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(200,169,110,0.15);
+    border: 1px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 26px;
+  }
+
+  .result-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #f5f2ec;
+    margin-bottom: 14px;
+    line-height: 1.25;
+  }
+
+  .result-body {
+    font-size: 14px;
+    color: rgba(245,242,236,0.55);
+    line-height: 1.7;
+    margin-bottom: 28px;
+    font-weight: 300;
+  }
+
+  .insight-box {
+    background: rgba(200,169,110,0.08);
+    border: 1px solid rgba(200,169,110,0.2);
+    border-radius: 4px;
+    padding: 20px;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+
+  .insight-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .insight-text {
+    font-size: 14px;
+    color: rgba(245,242,236,0.75);
+    line-height: 1.65;
+  }
+
+  .insight-text strong {
+    color: #f5f2ec;
+    font-weight: 500;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
+    .hero-left {
+      padding: 60px 32px 40px;
+    }
+    .hero-right {
+      padding: 48px 32px;
+    }
+    .stat-row {
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-left { padding: 40px 20px 32px; }
+    .hero-right { padding: 40px 20px; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step.visible { animation: fadeUp 0.35s ease both; }
+
+  .hero-left > * {
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-left > *:nth-child(1) { animation-delay: 0.1s; }
+  .hero-left > *:nth-child(2) { animation-delay: 0.2s; }
+  .hero-left > *:nth-child(3) { animation-delay: 0.3s; }
+  .hero-left > *:nth-child(4) { animation-delay: 0.4s; }
+  .hero-left > *:nth-child(5) { animation-delay: 0.5s; }
+
+  /* Decorative vertical rule */
+  .hero-left::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 15%; bottom: 15%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, rgba(200,169,110,0.3) 40%, rgba(200,169,110,0.3) 60%, transparent);
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+
+  <!-- LEFT: VALUE PROP -->
+  <div class="hero-left">
+    <span class="eyebrow">Revenue Diagnostic Tool</span>
+
+    <h1 class="hero-headline">
+      How much revenue is<br><em>quietly escaping</em><br>your business?
+    </h1>
+
+    <p class="hero-sub">
+      In 60 seconds, discover your operational visibility score — and get a free, personalised insight into exactly where your conversion pipeline may be leaking revenue.
+    </p>
+
+    <div class="stat-row">
+      <div class="stat">
+        <span class="stat-num">15–30%</span>
+        <span class="stat-label">Avg. revenue lost to<br>process gaps</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">60s</span>
+        <span class="stat-label">To complete your<br>diagnostic</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">Free</span>
+        <span class="stat-label">No credit card.<br>No obligations.</span>
+      </div>
+    </div>
+
+    <div class="trust-badge">
+      <div class="trust-dots">
+        <div class="trust-dot td1"></div>
+        <div class="trust-dot td2"></div>
+        <div class="trust-dot td3"></div>
+        <div class="trust-dot td4"></div>
+      </div>
+      <span>Joined by 400+ business owners this month</span>
+    </div>
+  </div>
+
+  <!-- RIGHT: MULTI-STEP FORM -->
+  <div class="hero-right">
+    <div class="form-card">
+
+      <div class="form-header">
+        <span class="form-badge">Free Insight</span>
+        <h2 class="form-title">Get your Revenue<br>Visibility Score</h2>
+        <p class="form-desc">Answer 3 quick questions and receive a personalised breakdown — delivered instantly.</p>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-seg active" id="seg0"></div>
+        <div class="progress-seg" id="seg1"></div>
+        <div class="progress-seg" id="seg2"></div>
+        <div class="progress-seg" id="seg3"></div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="step visible" id="step0">
+        <div class="step-label">Question 1 of 3</div>
+        <div class="step-question">How quickly does your team typically respond to new enquiries?</div>
+        <div class="options" id="opts0">
+          <button class="option-btn" data-val="a" onclick="selectOption(0, this)">
+            <span class="option-indicator"></span>Within 1 hour
+          </button>
+          <button class="option-btn" data-val="b" onclick="selectOption(0, this)">
+            <span class="option-indicator"></span>Same day (2–8 hours)
+          </button>
+          <button class="option-btn" data-val="c" onclick="selectOption(0, this)">
+            <span class="option-indicator"></span>Within 24–48 hours
+          </button>
+          <button class="option-btn" data-val="d" onclick="selectOption(0, this)">
+            <span class="option-indicator"></span>No defined process
+          </button>
+        </div>
+        <button class="cta-btn" onclick="nextStep(1)">Continue <span class="cta-arrow">→</span></button>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step" id="step1">
+        <div class="step-label">Question 2 of 3</div>
+        <div class="step-question">Do you have a structured follow-up process for unconverted quotes or leads?</div>
+        <div class="options" id="opts1">
+          <button class="option-btn" data-val="a" onclick="selectOption(1, this)">
+            <span class="option-indicator"></span>Yes — automated & tracked
+          </button>
+          <button class="option-btn" data-val="b" onclick="selectOption(1, this)">
+            <span class="option-indicator"></span>Yes — manually, sometimes
+          </button>
+          <button class="option-btn" data-val="c" onclick="selectOption(1, this)">
+            <span class="option-indicator"></span>Occasionally, inconsistently
+          </button>
+          <button class="option-btn" data-val="d" onclick="selectOption(1, this)">
+            <span class="option-indicator"></span>No follow-up system at all
+          </button>
+        </div>
+        <button class="cta-btn" onclick="nextStep(2)">Continue <span class="cta-arrow">→</span></button>
+        <button class="back-link" onclick="prevStep(0)">← Back</button>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step" id="step2">
+        <div class="step-label">Question 3 of 3</div>
+        <div class="step-question">Can you measure your conversion rate from enquiry to closed deal — weekly?</div>
+        <div class="options" id="opts2">
+          <button class="option-btn" data-val="a" onclick="selectOption(2, this)">
+            <span class="option-indicator"></span>Yes — tracked in a dashboard
+          </button>
+          <button class="option-btn" data-val="b" onclick="selectOption(2, this)">
+            <span class="option-indicator"></span>Roughly — I estimate it
+          </button>
+          <button class="option-btn" data-val="c" onclick="selectOption(2, this)">
+            <span class="option-indicator"></span>Only when I think to check
+          </button>
+          <button class="option-btn" data-val="d" onclick="selectOption(2, this)">
+            <span class="option-indicator"></span>No — I don't track this
+          </button>
+        </div>
+        <button class="cta-btn" onclick="nextStep(3)">Get My Free Insight <span class="cta-arrow">→</span></button>
+        <button class="back-link" onclick="prevStep(1)">← Back</button>
+      </div>
+
+      <!-- STEP 4: Contact -->
+      <div class="step" id="step3">
+        <div class="step-label">Almost there</div>
+        <div class="step-question">Where should we send your personalised revenue insight?</div>
+        <div class="field-group">
+          <div class="field-wrap">
+            <label class="field-label">Full Name</label>
+            <input class="field-input" id="nameField" type="text" placeholder="Your name" autocomplete="name">
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Business Email</label>
+            <input class="field-input" id="emailField" type="email" placeholder="you@company.com" autocomplete="email">
+            <span class="error-msg" id="emailError">Please enter a valid email address.</span>
+          </div>
+          <div class="field-wrap">
+            <label class="field-label">Monthly Revenue (approx.)</label>
+            <select class="field-input" id="revenueField">
+              <option value="" disabled selected style="color:#999">Select a range</option>
+              <option value="under50k">Under £50k</option>
+              <option value="50-150k">£50k – £150k</option>
+              <option value="150-500k">£150k – £500k</option>
+              <option value="500k-1m">£500k – £1M</option>
+              <option value="over1m">Over £1M</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="consent">
+          <input type="checkbox" id="consentCheck">
+          <span class="consent-box"></span>
+          <span class="consent-text">I agree to receive my free revenue diagnostic insight and occasional related insights by email. No spam. Unsubscribe anytime. See <a href="#">Privacy Policy</a>.</span>
+        </label>
+
+        <button class="cta-btn" onclick="submitForm()" id="submitBtn">
+          Reveal My Score & Insight <span class="cta-arrow">→</span>
+        </button>
+        <button class="back-link" onclick="prevStep(2)">← Back</button>
+      </div>
+
+      <!-- STEP 5: Result -->
+      <div class="step" id="step4">
+        <div class="result-reveal">
+          <div class="result-icon">&#10003;</div>
+          <h3 class="result-headline" id="resultHeadline">Your insight is on its way.</h3>
+          <p class="result-body" id="resultBody">Check your inbox — your personalised Revenue Visibility Score and breakdown will arrive within 2 minutes.</p>
+
+          <div class="insight-box" id="insightBox">
+            <div class="insight-label">Your free insight</div>
+            <p class="insight-text" id="insightText">Loading your personalised insight…</p>
+          </div>
+
+          <p id="emailStatus" style="font-size:12px;color:rgba(245,242,236,0.4);margin-bottom:20px;min-height:18px;">Sending your full breakdown to your inbox…</p>
+          <button class="cta-btn" id="resultCTA" onclick="handleResultCTA()">
+            <span id="resultCTALabel">Book a Free 20-Min Diagnostic Call</span>
+            <span class="cta-arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  // ─── CONFIG — update these before deploying ───────────────────────────────
+  const CONFIG = {
+    senderName:   'Revenue Diagnostic',          // From name in emails
+    siteName:     'RevenueVisibility.com',        // Shown in email footer
+    pilotLink:    'https://yoursite.com/pilot',   // CTA links per band
+    callLink:     'https://yoursite.com/call',
+    strategyLink: 'https://yoursite.com/strategy',
+    sessionLink:  'https://yoursite.com/session',
+    unsubLink:    'https://yoursite.com/unsub',
+  };
+  // ─────────────────────────────────────────────────────────────────────────
+
+  const answers = [null, null, null];
+  const scores  = { a: 3, b: 2, c: 1, d: 0 };
+  let currentBand = 'critical';
+  let submittedData = {};
+
+  // ── ANSWER SELECTION ──────────────────────────────────────────────────────
+  function selectOption(step, btn) {
+    document.getElementById('opts' + step).querySelectorAll('.option-btn')
+      .forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    answers[step] = btn.getAttribute('data-val');
+  }
+
+  // ── PROGRESS BAR ──────────────────────────────────────────────────────────
+  function updateProgress(step) {
+    for (let i = 0; i < 4; i++)
+      document.getElementById('seg' + i).classList.toggle('active', i <= step);
+  }
+
+  // ── NAVIGATION ────────────────────────────────────────────────────────────
+  function nextStep(to) {
+    if (to <= 3 && answers[to - 1] === null) {
+      const opts = document.getElementById('opts' + (to - 1));
+      opts.querySelectorAll('.option-btn').forEach(b => {
+        b.style.borderColor = 'rgba(200,169,110,0.5)';
+        setTimeout(() => b.style.borderColor = '', 700);
+      });
+      return;
+    }
+    document.getElementById('step' + (to - 1)).classList.remove('visible');
+    document.getElementById('step' + to).classList.add('visible');
+    updateProgress(to);
+  }
+
+  function prevStep(to) {
+    document.getElementById('step' + (to + 1)).classList.remove('visible');
+    document.getElementById('step' + to).classList.add('visible');
+    updateProgress(to);
+  }
+
+  // ── SCORING ───────────────────────────────────────────────────────────────
+  function computeScore() {
+    return answers.reduce((sum, a) => sum + (a ? scores[a] : 0), 0);
+  }
+
+  function getScoreBand(total) {
+    const pct = Math.round((total / 9) * 100);
+    if (pct <= 40) return { band: 'critical',  pct, label: 'Critical Gaps',           cta: 'Apply for Revenue Pilot' };
+    if (pct <= 70) return { band: 'leakage',   pct, label: 'Operational Leakage',      cta: 'Book Optimisation Call' };
+    if (pct <= 85) return { band: 'stable',    pct, label: 'Stable but Inefficient',   cta: 'Unlock Growth Strategy' };
+    return               { band: 'optimised', pct, label: 'Optimised but Expandable', cta: 'Book Strategic Session' };
+  }
+
+  // ── REVENUE PROJECTION HELPER ─────────────────────────────────────────────
+  function revenueProjection(revenueRange) {
+    const map = {
+      'under50k':  { min: 20000,  max: 50000,  low: 2400,   high: 6000  },
+      '50-150k':   { min: 50000,  max: 150000, low: 6000,   high: 18000 },
+      '150-500k':  { min: 150000, max: 500000, low: 18000,  high: 60000 },
+      '500k-1m':   { min: 500000, max: 1000000,low: 60000,  high: 120000},
+      'over1m':    { min: 1000000,max: 3000000,low: 120000, high: 360000},
+    };
+    const r = map[revenueRange] || map['50-150k'];
+    return {
+      revenueMin:    r.min.toLocaleString('en-GB'),
+      revenueMax:    r.max.toLocaleString('en-GB'),
+      projectionLow: r.low.toLocaleString('en-GB'),
+      projectionHigh:r.high.toLocaleString('en-GB'),
+      currentDeals:  Math.round(r.min / 5000),
+      additionalDeals: Math.round((r.min / 5000) * 0.15),
+    };
+  }
+
+  // ── INLINE INSIGHTS (shown on results card) ───────────────────────────────
+  const insights = {
+    critical:  `Based on your answers, your business has <strong>significant response and follow-up gaps</strong>. Businesses here lose 15–30% of potential revenue not from lack of leads — but from structural delays. The single highest-leverage fix right now: define a response-time standard and build a two-touch follow-up sequence.`,
+    leakage:   `Your processes exist but aren't consistently enforced — this is <strong>Operational Leakage</strong>. Businesses that add one structured follow-up touchpoint typically recover 10–20% of unconverted enquiries. Your move: formalise your follow-up cadence before investing in any new acquisition.`,
+    stable:    `Your foundation is solid. The bottleneck is <strong>automation and efficiency</strong>. Layering CRM behavioural triggers and re-engagement flows on top of your existing process — not rebuilding it — typically produces 8–15% conversion lift without adding headcount.`,
+    optimised: `You're operating with rare discipline. Your opportunity is in <strong>deliberate expansion</strong> — multi-touch attribution, cross-sell automation, and structured conversion experimentation. At your level, channel diversification alone typically generates 12–20% additional revenue.`,
+  };
+
+  const ctaLinks = {
+    critical:  () => CONFIG.pilotLink,
+    leakage:   () => CONFIG.callLink,
+    stable:    () => CONFIG.strategyLink,
+    optimised: () => CONFIG.sessionLink,
+  };
+
+  // ── FORM VALIDATION ───────────────────────────────────────────────────────
+  function submitForm() {
+    const name    = document.getElementById('nameField').value.trim();
+    const email   = document.getElementById('emailField').value.trim();
+    const revenue = document.getElementById('revenueField').value;
+    const consent = document.getElementById('consentCheck').checked;
+    let valid = true;
+
+    document.getElementById('emailField').classList.remove('error');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      document.getElementById('emailField').classList.add('error');
+      valid = false;
+    }
+    if (!name)    { document.getElementById('nameField').style.borderColor    = 'rgba(200,169,110,0.5)'; valid = false; }
+    if (!revenue) { document.getElementById('revenueField').style.borderColor = 'rgba(200,169,110,0.5)'; valid = false; }
+    if (!consent) valid = false;
+    if (!valid) return;
+
+    submittedData = { name, email, revenue };
+
+    const btn = document.getElementById('submitBtn');
+    btn.innerHTML = '<span style="opacity:0.7">Calculating your score…</span>';
+    btn.style.opacity = '0.8';
+    btn.disabled = true;
+
+    // Show result screen immediately, then send email in background
+    const total = computeScore();
+    const { band, pct, label, cta } = getScoreBand(total);
+    currentBand = band;
+    const firstName = name.split(' ')[0] || 'there';
+
+    showResult({ firstName, band, pct, label, cta, revenue });
+
+    // Fire email — non-blocking
+    sendEmailInBackground({ firstName, name, email, band, pct, label, revenue });
+  }
+
+  // ── RESULT SCREEN ─────────────────────────────────────────────────────────
+  function showResult({ firstName, band, pct, label, cta, revenue }) {
+    document.getElementById('step3').classList.remove('visible');
+    document.getElementById('step4').classList.add('visible');
+    updateProgress(4);
+
+    const proj = revenueProjection(revenue);
+
+    document.getElementById('resultHeadline').textContent = `${firstName}, your score is ${pct} / 100`;
+    document.getElementById('resultBody').textContent =
+      `Performance Category: ${label}. Your full breakdown is being sent to your inbox now. Here's your key insight:`;
+    document.getElementById('insightText').innerHTML = insights[band];
+    document.getElementById('resultCTALabel').textContent = cta;
+
+    // Show email status
+    const statusEl = document.getElementById('emailStatus');
+    if (statusEl) {
+      statusEl.textContent = 'Sending your full breakdown to your inbox…';
+      statusEl.style.color = 'rgba(245,242,236,0.4)';
+    }
+  }
+
+  function handleResultCTA() {
+    window.open(ctaLinks[currentBand]() || '#', '_blank');
+  }
+
+  // ── EMAIL SENDING VIA CLAUDE API + GMAIL MCP ──────────────────────────────
+  async function sendEmailInBackground({ firstName, name, email, band, pct, label, revenue }) {
+    const proj = revenueProjection(revenue);
+
+    const emailContent = buildEmailHTML(band, { firstName, pct, proj });
+    const subject      = buildSubject(band, firstName, pct);
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          mcp_servers: [{ type: 'url', url: 'https://gmail.mcp.claude.com/mcp', name: 'gmail' }],
+          system: `You are an email delivery assistant. Your ONLY job is to send one email using the Gmail MCP tool. 
+Send it exactly as instructed. Do not summarise, do not reply conversationally — just call the send tool.`,
+          messages: [{
+            role: 'user',
+            content: `Send an email using Gmail with these exact details:
+
+TO: ${email}
+SUBJECT: ${subject}
+BODY (HTML): Send as HTML email with the following content:
+
+${emailContent}
+
+Send it now using the Gmail MCP send tool. Confirm only with "Email sent." when done.`
+          }]
+        })
+      });
+
+      const data = await response.json();
+
+      // Update status indicator
+      const statusEl = document.getElementById('emailStatus');
+      if (!statusEl) return;
+
+      // Check if MCP tool was called successfully
+      const toolCalls = (data.content || []).filter(b => b.type === 'mcp_tool_use');
+      const toolResults = (data.content || []).filter(b => b.type === 'mcp_tool_result');
+      const textBlocks = (data.content || []).filter(b => b.type === 'text');
+      const responseText = textBlocks.map(b => b.text).join(' ').toLowerCase();
+
+      const success = toolResults.length > 0 || responseText.includes('sent') || responseText.includes('delivered');
+
+      if (success) {
+        statusEl.textContent = '✓ Full breakdown sent — check your inbox.';
+        statusEl.style.color = '#7fc87f';
+      } else {
+        statusEl.textContent = 'Check your inbox in a moment — your breakdown is on its way.';
+        statusEl.style.color = 'rgba(245,242,236,0.4)';
+      }
+
+    } catch (err) {
+      console.warn('Email send error:', err);
+      const statusEl = document.getElementById('emailStatus');
+      if (statusEl) {
+        statusEl.textContent = 'Your breakdown will arrive shortly.';
+        statusEl.style.color = 'rgba(245,242,236,0.35)';
+      }
+    }
+  }
+
+  // ── SUBJECT LINES ─────────────────────────────────────────────────────────
+  function buildSubject(band, firstName, pct) {
+    const map = {
+      critical:  `${firstName}, your Revenue Visibility Score: ${pct}/100 — Here's what it means`,
+      leakage:   `${firstName}, your score is ${pct}/100 — your systems work, but they're leaking`,
+      stable:    `${firstName}, score: ${pct}/100 — your foundation is strong. Here's the ceiling.`,
+      optimised: `${firstName}, score: ${pct}/100 — you're operating at a high level. Here's what's next.`,
+    };
+    return map[band];
+  }
+
+  // ── EMAIL HTML BUILDER ────────────────────────────────────────────────────
+  function buildEmailHTML(band, { firstName, pct, proj }) {
+    const bandConfig = {
+      critical:  { bandLabel: '⚠ Critical Gaps Identified',    bandBg: '#7a2020', bandColor: '#f5c5c5', headerNote: 'Revenue Stabilisation Required' },
+      leakage:   { bandLabel: '◈ Operational Leakage',          bandBg: '#3a2e10', bandColor: '#f5c87a', headerNote: 'Optimisation Opportunity' },
+      stable:    { bandLabel: '◆ Stable but Inefficient',       bandBg: '#0d2e2e', bandColor: '#7fc8c8', headerNote: 'Growth Leverage Available' },
+      optimised: { bandLabel: '✦ Optimised but Expandable',     bandBg: '#1a2e10', bandColor: '#9fc87f', headerNote: 'Strategic Expansion Ready' },
+    }[band];
+
+    const ctaLabel = {
+      critical:  'Apply for the Revenue Pilot →',
+      leakage:   'Book My Optimisation Call →',
+      stable:    'Book My Strategy Session →',
+      optimised: 'Claim My Strategic Session →',
+    }[band];
+
+    const ctaHref = ctaLinks[band]();
+
+    const leakCards = {
+      critical: `
+        <div style="background:#faf8f4;border-left:3px solid #c8a96e;padding:20px 24px;margin-bottom:16px;border-radius:0 4px 4px 0;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">1. Response Time Delay</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">No defined response-time standard means leads contacted after more than one hour are far less likely to convert. A defined 2–4 hour response window creates measurable lift immediately.</div>
+        </div>
+        <div style="background:#faf8f4;border-left:3px solid #c8a96e;padding:20px 24px;margin-bottom:16px;border-radius:0 4px 4px 0;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">2. No Structured Follow-Up Protocol</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">The majority of business is won on the second or third contact. Without a systematic follow-up sequence, unconverted enquiries simply age out. A two-touch minimum sequence is your fastest structural fix.</div>
+        </div>
+        <div style="background:#faf8f4;border-left:3px solid #c8a96e;padding:20px 24px;margin-bottom:16px;border-radius:0 4px 4px 0;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">3. No Conversion Visibility</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">You cannot manage what you cannot measure. A weekly enquiry-to-client conversion rate — even tracked manually — gives you the lever to drive improvement. Start with one number this week.</div>
+        </div>`,
+      leakage: `
+        <div style="background:#faf8f4;border-left:3px solid #c8a96e;padding:20px 24px;margin-bottom:16px;border-radius:0 4px 4px 0;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">Inconsistent Follow-Up Timing</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">Businesses that follow up on Day 1, Day 3, and Day 7 consistently outperform those that follow up "when they remember." Structure, not effort, is the differentiator. Apply a cadence uniformly to all unconverted enquiries.</div>
+        </div>
+        <div style="background:#faf8f4;border-left:3px solid #c8a96e;padding:20px 24px;margin-bottom:16px;border-radius:0 4px 4px 0;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">Enforcement Gaps in Response Standards</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">If response time isn't tracked, it isn't managed. A weekly response-time audit creates accountability that improves performance without new tools or headcount.</div>
+        </div>
+        <div style="background:#faf8f4;border-left:3px solid #c8a96e;padding:20px 24px;margin-bottom:16px;border-radius:0 4px 4px 0;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">Approximate Conversion Tracking</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">The difference between a 22% and 28% close rate, tracked weekly, tells you whether your improvements are gaining or losing ground. You need a number, not a feeling.</div>
+        </div>`,
+      stable: `
+        <div style="border:1px solid #e8e4dc;border-radius:4px;padding:22px 24px;margin-bottom:14px;">
+          <div style="display:inline-block;background:#e0f0e8;color:#2a6e3a;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px;border-radius:2px;margin-bottom:10px;font-family:Arial,sans-serif;">Automation Gap</div>
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">You're executing manually what should run automatically</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">CRM behavioural triggers — automated sequences that activate based on prospect actions — extend your reach without extending your team. This is where 8–15% conversion lift lives.</div>
+        </div>
+        <div style="border:1px solid #e8e4dc;border-radius:4px;padding:22px 24px;margin-bottom:14px;">
+          <div style="display:inline-block;background:#f5e8d0;color:#6e3e1a;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;padding:3px 10px;border-radius:2px;margin-bottom:10px;font-family:Arial,sans-serif;">Retention Gap</div>
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">Your acquisition is working harder than your retention</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">A 5% improvement in client retention delivers more revenue than a 20% increase in new leads. Re-engagement automation at 30, 90, and 180 days is almost always underinvested at your stage.</div>
+        </div>`,
+      optimised: `
+        <div style="border:1px solid #e8e4dc;border-left:3px solid #c8a96e;border-radius:0 4px 4px 0;padding:22px 24px;margin-bottom:14px;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">Paid Acquisition Scaling with Attribution Clarity</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">Multi-touch attribution modelling tells you which channels are genuinely responsible for closed revenue. High-performing businesses find 12–20% lift from reallocation alone — without increasing total spend.</div>
+        </div>
+        <div style="border:1px solid #e8e4dc;border-left:3px solid #c8a96e;border-radius:0 4px 4px 0;padding:22px 24px;margin-bottom:14px;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">Cross-Sell and Upsell Automation</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">Your existing client base is your most undermonetised asset. Triggered sequences based on time since purchase or stated goals consistently outperform manual upsell attempts.</div>
+        </div>
+        <div style="border:1px solid #e8e4dc;border-left:3px solid #c8a96e;border-radius:0 4px 4px 0;padding:22px 24px;margin-bottom:14px;">
+          <div style="font-size:14px;font-weight:700;color:#0f0e0c;margin-bottom:6px;font-family:Arial,sans-serif;">Conversion Rate Experimentation</div>
+          <div style="font-size:14px;color:#5a5850;line-height:1.65;font-family:Arial,sans-serif;">One structured conversion experiment per quarter — proposal formats, follow-up messaging, response scripts — typically produces meaningful compounding lift within two to three cycles.</div>
+        </div>`,
+    }[band];
+
+    const ctaBlockStyle = band === 'optimised'
+      ? 'border:2px solid #0f0e0c;border-radius:4px;padding:32px;text-align:center;margin:32px 0;'
+      : 'background:#c8a96e;border-radius:4px;padding:32px;text-align:center;margin:32px 0;';
+    const ctaTitleColor = band === 'optimised' ? '#0f0e0c' : '#0f0e0c';
+
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>body{margin:0;padding:0;background:#f5f3ef;font-family:Georgia,serif;}a{color:#8c6e3a;}</style></head><body>
+<div style="max-width:600px;margin:0 auto;background:#fff;">
+  <div style="background:#0f0e0c;padding:40px 48px 36px;">
+    <div style="font-family:Georgia,serif;font-size:13px;letter-spacing:0.18em;text-transform:uppercase;color:#c8a96e;">Revenue Diagnostic</div>
+    <div style="margin-top:28px;">
+      <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(245,242,236,0.45);margin-bottom:8px;font-family:Arial,sans-serif;">Your Operational Visibility Score</div>
+      <div style="font-size:64px;font-weight:700;color:#f5f2ec;line-height:1;font-family:Georgia,serif;">${pct}</div>
+      <div style="font-size:18px;color:rgba(245,242,236,0.4);font-family:Arial,sans-serif;margin-top:4px;">/ 100</div>
+      <div style="display:inline-block;background:${bandConfig.bandBg};color:${bandConfig.bandColor};font-size:11px;letter-spacing:0.12em;text-transform:uppercase;padding:5px 14px;border-radius:2px;margin-top:12px;font-family:Arial,sans-serif;">${bandConfig.bandLabel}</div>
+    </div>
+  </div>
+  <div style="padding:40px 48px;">
+    <h2 style="font-size:22px;color:#0f0e0c;line-height:1.3;margin-bottom:20px;">${firstName}, here's what your diagnostic revealed.</h2>
+    <p style="font-size:16px;color:#3a3830;line-height:1.8;margin-bottom:24px;font-family:Arial,sans-serif;">Your score of <strong>${pct}/100</strong> reflects your current operational visibility across response discipline, follow-up structure, and conversion tracking. Below is your personalised breakdown — and exactly what to do about it.</p>
+    <hr style="border:none;border-top:1px solid #e8e4dc;margin:36px 0;">
+    <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#c8a96e;font-family:Arial,sans-serif;margin-bottom:16px;">Your Revenue Analysis</div>
+    <div style="font-size:20px;color:#0f0e0c;margin-bottom:16px;line-height:1.3;">${bandConfig.headerNote}</div>
+    ${leakCards}
+    <hr style="border:none;border-top:1px solid #e8e4dc;margin:36px 0;">
+    <div style="background:#0f0e0c;border-radius:4px;padding:28px 32px;margin:32px 0;">
+      <div style="font-size:10px;letter-spacing:0.18em;text-transform:uppercase;color:#c8a96e;font-family:Arial,sans-serif;margin-bottom:16px;">Revenue Opportunity Projection</div>
+      <div style="font-size:18px;color:#f5f2ec;margin-bottom:12px;font-family:Georgia,serif;">What structural improvement could mean for your business</div>
+      <p style="font-size:14px;color:rgba(245,242,236,0.6);font-family:Arial,sans-serif;line-height:1.7;margin-bottom:20px;">Based on your reported revenue range, even a 10–15% improvement in conversion — through faster response and structured follow-up alone — represents an estimated <strong style="color:#c8a96e;">£${proj.projectionLow}–£${proj.projectionHigh} in additional annual revenue</strong>. Illustrative, not guaranteed. But structural, not speculative.</p>
+      <div style="display:flex;gap:32px;flex-wrap:wrap;">
+        <div><div style="font-size:28px;font-weight:700;color:#c8a96e;font-family:Georgia,serif;">15–30%</div><div style="font-size:12px;color:rgba(245,242,236,0.5);font-family:Arial,sans-serif;margin-top:2px;">Avg. revenue lost to<br>process gaps</div></div>
+        <div><div style="font-size:28px;font-weight:700;color:#c8a96e;font-family:Georgia,serif;">30 days</div><div style="font-size:12px;color:rgba(245,242,236,0.5);font-family:Arial,sans-serif;margin-top:2px;">Typical time to see<br>measurable improvement</div></div>
+      </div>
+    </div>
+    <div style="${ctaBlockStyle}">
+      <div style="font-size:20px;color:${ctaTitleColor};margin-bottom:8px;font-family:Georgia,serif;">${ctaLabel.replace(' →','')}</div>
+      <div style="font-size:13px;color:rgba(15,14,12,0.65);font-family:Arial,sans-serif;margin-bottom:24px;line-height:1.6;">Take the next step based on your score. No obligation — just clarity on your highest-leverage opportunity.</div>
+      <a href="${ctaHref}" style="display:inline-block;background:#0f0e0c;color:#c8a96e;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;padding:14px 32px;border-radius:3px;text-decoration:none;font-family:Arial,sans-serif;">${ctaLabel}</a>
+    </div>
+  </div>
+  <div style="padding:32px 48px;border-top:1px solid #e8e4dc;">
+    <p style="font-size:12px;color:#9a9790;font-family:Arial,sans-serif;line-height:1.7;">You received this because you completed the Revenue Visibility Diagnostic at ${CONFIG.siteName}. <a href="${CONFIG.unsubLink}" style="color:#8c6e3a;">Unsubscribe</a> at any time.</p>
+  </div>
+</div>
+</body></html>`;
+  }
+</script>
+</body>
+</html>

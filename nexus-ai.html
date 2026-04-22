@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus AI — Business Operating System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0c;
+    --ink-soft: #2a2822;
+    --ink-muted: #6b6660;
+    --ink-faint: #a8a39d;
+    --paper: #faf8f5;
+    --paper-warm: #f2ede6;
+    --paper-mid: #e8e2d8;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --gold-pale: #f7f0e0;
+    --emerald: #2d6a4f;
+    --emerald-light: #52b788;
+    --crimson: #8b2635;
+    --slate: #4a5568;
+    --rule: #d4cfc8;
+    --shadow-editorial: 0 1px 3px rgba(15,14,12,0.06), 0 4px 16px rgba(15,14,12,0.08);
+    --shadow-float: 0 8px 40px rgba(15,14,12,0.12), 0 2px 8px rgba(15,14,12,0.06);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html { scroll-behavior: smooth; }
+  
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRAIN OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ─── LANDING PAGE ─── */
+  #landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .landing-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 60% 20%, rgba(201,168,76,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 10% 80%, rgba(45,106,79,0.06) 0%, transparent 50%),
+      var(--paper);
+  }
+
+  .landing-rule-top {
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--ink) 50%, var(--gold) 100%);
+  }
+
+  .landing-nav {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem 3rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-glyph {
+    width: 36px;
+    height: 36px;
+    background: var(--ink);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .brand-glyph::before {
+    content: 'N';
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .brand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-name span {
+    color: var(--gold);
+    font-style: italic;
+  }
+
+  .nav-tagline {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 5rem 3rem 4rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    gap: 4rem;
+  }
+
+  .hero-text { flex: 1; max-width: 620px; }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 1.75rem;
+    padding: 6px 14px;
+    border: 1px solid var(--gold-light);
+    border-radius: 2px;
+    background: var(--gold-pale);
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    width: 20px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .hero-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    max-width: 480px;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 28px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: translateX(-105%);
+    transition: transform 0.3s ease;
+  }
+
+  .hero-cta:hover::before { transform: translateX(0); }
+  .hero-cta span { position: relative; z-index: 1; }
+  .hero-cta svg { position: relative; z-index: 1; transition: transform 0.2s; }
+  .hero-cta:hover svg { transform: translateX(4px); }
+
+  .hero-cta-sub {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  .hero-cta-sub::before {
+    content: '';
+    width: 16px;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* Hero visual */
+  .hero-visual {
+    flex: 0 0 480px;
+    position: relative;
+  }
+
+  .hero-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    box-shadow: var(--shadow-float);
+    overflow: hidden;
+    animation: heroFloat 4s ease-in-out infinite;
+  }
+
+  @keyframes heroFloat {
+    0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
+    50% { transform: translateY(-10px) rotate(0.5deg); }
+  }
+
+  .hero-card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+  }
+
+  .hch-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .hch-date {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .hero-card-body { padding: 20px; }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .metric-chip {
+    text-align: center;
+    padding: 14px 10px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+
+  .metric-chip .val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .metric-chip.gold .val { color: var(--gold); }
+  .metric-chip.green .val { color: var(--emerald); }
+
+  .metric-chip .lbl {
+    font-size: 0.65rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .ai-pulse-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    margin-bottom: 8px;
+    background: var(--paper);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ai-pulse-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--gold);
+  }
+
+  .ai-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald-light);
+    flex-shrink: 0;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  .ai-pulse-text {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  .ai-pulse-text strong { font-weight: 600; color: var(--ink); }
+
+  /* ─── FEATURES BAR ─── */
+  .features-bar {
+    position: relative;
+    z-index: 5;
+    border-top: 1px solid var(--rule);
+    background: var(--ink);
+    padding: 1.5rem 3rem;
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    overflow-x: auto;
+  }
+
+  .feat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .feat-icon {
+    width: 28px;
+    height: 28px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  .feat-text {
+    font-size: 0.75rem;
+    color: rgba(250,248,245,0.7);
+    letter-spacing: 0.04em;
+  }
+
+  .feat-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+
+  /* ─── APP SHELL ─── */
+  #app { display: none; min-height: 100vh; flex-direction: column; }
+  #app.visible { display: flex; }
+
+  .app-topbar {
+    height: 56px;
+    background: var(--ink);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-brand {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: var(--gold);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-right: 1rem;
+  }
+
+  .topbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 1;
+  }
+
+  .tnav-btn {
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    color: rgba(250,248,245,0.55);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .tnav-btn:hover { color: var(--paper); background: rgba(255,255,255,0.06); }
+  .tnav-btn.active { color: var(--gold); background: rgba(201,168,76,0.1); }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  .topbar-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.7rem;
+    color: rgba(250,248,245,0.4);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald-light);
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  .topbar-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid rgba(201,168,76,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .app-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ─── MAIN CONTENT AREA ─── */
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--paper);
+  }
+
+  .page { display: none; padding: 2rem 2.5rem; }
+  .page.active { display: block; animation: pageFade 0.25s ease; }
+  @keyframes pageFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .page-eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .page-title em { font-style: italic; color: var(--gold); }
+
+  /* ─── CARD SYSTEM ─── */
+  .card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    box-shadow: var(--shadow-editorial);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .card-body { padding: 20px; }
+
+  /* ─── DASHBOARD PAGE ─── */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stat-card {
+    background: white;
+    border: 1px solid var(--rule);
+    padding: 20px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--rule);
+  }
+
+  .stat-card.gold::after { background: var(--gold); }
+  .stat-card.green::after { background: var(--emerald-light); }
+  .stat-card.crimson::after { background: var(--crimson); }
+  .stat-card.slate::after { background: var(--slate); }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .stat-change {
+    font-size: 0.72rem;
+    color: var(--emerald);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .stat-change.down { color: var(--crimson); }
+
+  .dashboard-lower {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+
+  .activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--paper-mid);
+    position: relative;
+  }
+
+  .activity-item:last-child { border-bottom: none; }
+
+  .activity-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  .activity-icon.ai { background: var(--gold-pale); border: 1px solid var(--gold-light); }
+  .activity-icon.booking { background: #e8f5e9; border: 1px solid #a5d6a7; }
+  .activity-icon.workflow { background: #e3f2fd; border: 1px solid #90caf9; }
+
+  .activity-content { flex: 1; }
+
+  .activity-title {
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 3px;
+  }
+
+  .activity-meta {
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .activity-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--ink-faint);
+    white-space: nowrap;
+    margin-left: auto;
+  }
+
+  /* Queue item */
+  .queue-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--paper-mid);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .queue-item:hover { background: var(--paper); }
+  .queue-item:last-child { border-bottom: none; }
+
+  .queue-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .queue-name { font-size: 0.82rem; font-weight: 600; }
+  .queue-course { font-size: 0.72rem; color: var(--ink-muted); }
+  .queue-status {
+    margin-left: auto;
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+
+  .qs-pending { background: var(--gold-pale); color: var(--gold); border: 1px solid var(--gold-light); }
+  .qs-processing { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+  .qs-done { background: #e8f5e9; color: var(--emerald); border: 1px solid #a5d6a7; }
+
+  /* ─── INTELLIGENCE HUB PAGE ─── */
+  .intel-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .notes-area {
+    width: 100%;
+    min-height: 220px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    line-height: 1.7;
+    resize: vertical;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .notes-area:focus { border-color: var(--gold); }
+
+  .doc-type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .doc-type-btn {
+    padding: 10px;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    border-radius: 2px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition: all 0.15s;
+    text-align: left;
+  }
+
+  .doc-type-btn:hover { border-color: var(--gold); color: var(--ink); }
+  .doc-type-btn.selected { border-color: var(--gold); background: var(--gold-pale); color: var(--ink); font-weight: 600; }
+
+  .doc-type-icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  .process-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .process-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  .process-btn:hover::before { transform: scaleX(1); }
+  .process-btn span { position: relative; z-index: 1; }
+  .process-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .process-btn:disabled::before { display: none; }
+
+  .output-area {
+    min-height: 340px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: white;
+    overflow: hidden;
+  }
+
+  .output-placeholder {
+    height: 100%;
+    min-height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--ink-faint);
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .output-placeholder-icon { font-size: 2.5rem; opacity: 0.4; }
+
+  .output-content {
+    padding: 20px;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: var(--ink-soft);
+    display: none;
+  }
+
+  .output-content.visible { display: block; animation: pageFade 0.4s ease; }
+
+  .output-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .action-items-list {
+    list-style: none;
+    margin-top: 12px;
+  }
+
+  .action-items-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--rule);
+    font-size: 0.82rem;
+  }
+
+  .action-items-list li:last-child { border-bottom: none; }
+
+  .action-items-list li::before {
+    content: '→';
+    color: var(--gold);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .ai-spinner {
+    display: none;
+    width: 100%;
+    height: 300px;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ai-spinner.visible { display: flex; }
+
+  .spinner-ring {
+    width: 40px;
+    height: 40px;
+    border: 2px solid var(--rule);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .spinner-text {
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ─── BOOKINGS PAGE ─── */
+  .bookings-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.5rem;
+  }
+
+  .search-input {
+    flex: 1;
+    padding: 9px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    background: white;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-input:focus { border-color: var(--gold); }
+
+  .filter-chip {
+    padding: 7px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: white;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink-muted);
+    transition: all 0.15s;
+  }
+
+  .filter-chip:hover { border-color: var(--ink); color: var(--ink); }
+  .filter-chip.active { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+  .add-booking-btn {
+    padding: 9px 18px;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+    transition: all 0.2s;
+  }
+
+  .add-booking-btn:hover { background: #b8972e; }
+
+  .bookings-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bookings-table th {
+    background: var(--paper);
+    border-bottom: 1px solid var(--rule);
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .bookings-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--paper-mid);
+    font-size: 0.83rem;
+    color: var(--ink-soft);
+    vertical-align: middle;
+  }
+
+  .bookings-table tr:last-child td { border-bottom: none; }
+  .bookings-table tr:hover td { background: var(--paper); }
+
+  .client-name {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 0.85rem;
+  }
+
+  .booking-badge {
+    padding: 3px 9px;
+    border-radius: 2px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .bb-confirmed { background: #e8f5e9; color: var(--emerald); border: 1px solid #a5d6a7; }
+  .bb-pending { background: var(--gold-pale); color: var(--gold); border: 1px solid var(--gold-light); }
+  .bb-cancelled { background: #ffebee; color: var(--crimson); border: 1px solid #ef9a9a; }
+
+  .table-action-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    border-radius: 2px;
+    font-size: 0.7rem;
+    cursor: pointer;
+    color: var(--ink-muted);
+    transition: all 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .table-action-btn:hover { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+
+  /* ─── WORKFLOW PAGE ─── */
+  .workflow-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .workflow-card {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .wf-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .wf-title-group { display: flex; align-items: center; gap: 10px; }
+  .wf-icon { font-size: 20px; }
+  .wf-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 600; }
+  .wf-sub { font-size: 0.7rem; color: var(--ink-muted); margin-top: 2px; }
+
+  .wf-toggle {
+    width: 40px;
+    height: 22px;
+    border-radius: 11px;
+    background: var(--rule);
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.25s;
+    flex-shrink: 0;
+  }
+
+  .wf-toggle::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: white;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.25s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  .wf-toggle.on { background: var(--emerald-light); }
+  .wf-toggle.on::after { transform: translateX(18px); }
+
+  .wf-body { padding: 16px 20px; }
+
+  .wf-stat-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .wf-stat {
+    text-align: center;
+    padding: 10px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+
+  .wf-stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .wf-stat-lbl {
+    font-size: 0.62rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .wf-run-btn {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--rule);
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-muted);
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+
+  .wf-run-btn:hover { border-color: var(--ink); color: var(--ink); background: var(--paper); }
+
+  /* Run log */
+  .run-log { display: flex; flex-direction: column; gap: 0; }
+
+  .log-entry {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--paper-mid);
+    font-size: 0.78rem;
+  }
+
+  .log-entry:last-child { border-bottom: none; }
+
+  .log-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--ink-faint);
+    width: 80px;
+    flex-shrink: 0;
+  }
+
+  .log-status {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ls-success { background: var(--emerald-light); }
+  .ls-fail { background: var(--crimson); }
+  .ls-pending { background: var(--gold); }
+
+  .log-msg { flex: 1; color: var(--ink-soft); }
+  .log-result { font-size: 0.7rem; color: var(--ink-muted); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,14,12,0.6);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.visible { display: flex; }
+
+  .modal {
+    background: white;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    width: min(560px, 92vw);
+    box-shadow: var(--shadow-float);
+    animation: pageFade 0.2s ease;
+  }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--paper);
+  }
+
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; }
+
+  .modal-close {
+    width: 28px; height: 28px;
+    border: 1px solid var(--rule);
+    background: white;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--ink-muted);
+    transition: all 0.15s;
+  }
+
+  .modal-close:hover { border-color: var(--ink); color: var(--ink); }
+
+  .modal-body { padding: 24px; }
+
+  .field-group { margin-bottom: 16px; }
+
+  .field-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  .field-input {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: var(--paper);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-input:focus { border-color: var(--gold); }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .btn-cancel {
+    padding: 9px 18px;
+    border: 1px solid var(--rule);
+    background: white;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    border-radius: 2px;
+    transition: all 0.15s;
+  }
+
+  .btn-cancel:hover { border-color: var(--ink); color: var(--ink); }
+
+  .btn-save {
+    padding: 9px 22px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+
+  .btn-save:hover { background: var(--gold); color: var(--ink); }
+
+  /* ─── TOAST ─── */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 2px;
+    font-size: 0.82rem;
+    box-shadow: var(--shadow-float);
+    animation: toastIn 0.3s ease;
+    border-left: 3px solid var(--gold);
+  }
+
+  .toast.success { border-left-color: var(--emerald-light); }
+  .toast.error { border-left-color: var(--crimson); }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    .dashboard-lower { grid-template-columns: 1fr; }
+    .intel-layout { grid-template-columns: 1fr; }
+    .workflow-grid { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; padding: 3rem 1.5rem; }
+    .hero-visual { flex: none; width: 100%; max-width: 400px; }
+  }
+
+  @media (max-width: 600px) {
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    .hero-headline { font-size: 2.4rem; }
+    .landing-nav { padding: 1rem 1.5rem; }
+    .page { padding: 1.25rem; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════ LANDING ═══════════════════════════════════ -->
+<div id="landing">
+  <div class="landing-bg"></div>
+  <div class="landing-rule-top"></div>
+
+  <nav class="landing-nav">
+    <div class="brand-mark">
+      <div class="brand-glyph"></div>
+      <div>
+        <div class="brand-name">Nexus <span>AI</span></div>
+      </div>
+    </div>
+    <div class="nav-tagline">Business Operating System</div>
+    <div style="display:flex;align-items:center;gap:1.5rem">
+      <span style="font-size:0.75rem;color:var(--ink-muted)">V2 · Enterprise</span>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Nexus AI Platform</div>
+      <h1 class="hero-headline">
+        Your business,<br>
+        <em>intelligently</em><br>
+        orchestrated.
+      </h1>
+      <p class="hero-sub">
+        The back-office operating system for solo consultants and small firms. 
+        AI-powered documentation, live scheduling, and workflow automation — 
+        unified in one premium interface.
+      </p>
+      <button class="hero-cta" onclick="launchApp()">
+        <span>Sign in with Google</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </button>
+      <div class="hero-cta-sub">No credit card required · 14-day free trial</div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-card">
+        <div class="hero-card-header">
+          <div class="hch-title">Operations Dashboard</div>
+          <div class="hch-date">Today · Live</div>
+        </div>
+        <div class="hero-card-body">
+          <div class="metric-row">
+            <div class="metric-chip gold">
+              <div class="val">8</div>
+              <div class="lbl">Today's Bookings</div>
+            </div>
+            <div class="metric-chip green">
+              <div class="val">94%</div>
+              <div class="lbl">AI Success</div>
+            </div>
+            <div class="metric-chip">
+              <div class="val">3</div>
+              <div class="lbl">In Queue</div>
+            </div>
+          </div>
+          <div class="ai-pulse-item">
+            <div class="ai-dot"></div>
+            <div class="ai-pulse-text"><strong>Gemini AI</strong> processed session notes → Client summary generated for Emma R.</div>
+          </div>
+          <div class="ai-pulse-item">
+            <div class="ai-dot" style="background:#90caf9;animation-delay:0.5s"></div>
+            <div class="ai-pulse-text"><strong>Workflow</strong> sent missed-call follow-up to 2 leads · 09:42 AM</div>
+          </div>
+          <div class="ai-pulse-item">
+            <div class="ai-dot" style="background:#f48fb1;animation-delay:1s"></div>
+            <div class="ai-pulse-text"><strong>Booking confirmed</strong> — Marcus L. · Strategy Session · Thu 2pm</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-bar">
+    <div class="feat-item">
+      <div class="feat-icon">🧠</div>
+      <div class="feat-text">Gemini AI Intelligence</div>
+    </div>
+    <div class="feat-divider"></div>
+    <div class="feat-item">
+      <div class="feat-icon">📅</div>
+      <div class="feat-text">Firebase Live Scheduling</div>
+    </div>
+    <div class="feat-divider"></div>
+    <div class="feat-item">
+      <div class="feat-icon">⚡</div>
+      <div class="feat-text">Workflow Automation</div>
+    </div>
+    <div class="feat-divider"></div>
+    <div class="feat-item">
+      <div class="feat-icon">🔒</div>
+      <div class="feat-text">Enterprise Security</div>
+    </div>
+    <div class="feat-divider"></div>
+    <div class="feat-item">
+      <div class="feat-icon">✦</div>
+      <div class="feat-text">Editorial Premium Design</div>
+    </div>
+    <div class="feat-divider"></div>
+    <div class="feat-item">
+      <div class="feat-icon">📊</div>
+      <div class="feat-text">Real-Time Analytics</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ APP ═══════════════════════════════════ -->
+<div id="app">
+  <div class="app-topbar">
+    <div class="topbar-brand">Nexus</div>
+    <div class="topbar-nav">
+      <button class="tnav-btn active" onclick="showPage('dashboard', this)">Dashboard</button>
+      <button class="tnav-btn" onclick="showPage('intelligence', this)">Intelligence Hub</button>
+      <button class="tnav-btn" onclick="showPage('bookings', this)">Live Bookings</button>
+      <button class="tnav-btn" onclick="showPage('workflows', this)">Workflows</button>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-status">
+        <div class="status-dot"></div>
+        All systems operational
+      </div>
+      <div class="topbar-avatar">JS</div>
+    </div>
+  </div>
+
+  <div class="app-body">
+    <div class="main-content">
+
+      <!-- ─── DASHBOARD ─── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Tuesday, 22 April 2025</div>
+            <h1 class="page-title">Operations <em>Overview</em></h1>
+          </div>
+          <div style="font-size:0.78rem;color:var(--ink-muted);font-family:'JetBrains Mono',monospace">
+            Last sync: 09:47 AM
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="stat-card gold">
+            <div class="stat-label">Today's Bookings</div>
+            <div class="stat-value">8</div>
+            <div class="stat-change">↑ 2 from yesterday</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-label">AI Success Rate</div>
+            <div class="stat-value">94%</div>
+            <div class="stat-change">↑ 3% this week</div>
+          </div>
+          <div class="stat-card slate">
+            <div class="stat-label">Active Workflows</div>
+            <div class="stat-value">4</div>
+            <div class="stat-change" style="color:var(--ink-muted)">2 running now</div>
+          </div>
+          <div class="stat-card crimson">
+            <div class="stat-label">Pending Actions</div>
+            <div class="stat-value">3</div>
+            <div class="stat-change down">↑ 1 new alert</div>
+          </div>
+        </div>
+
+        <div class="dashboard-lower">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Recent Activity</div>
+              <span style="font-size:0.7rem;color:var(--ink-muted)">Live feed</span>
+            </div>
+            <div class="card-body" style="padding:0">
+              <div class="activity-list" style="padding:0 20px">
+                <div class="activity-item">
+                  <div class="activity-icon ai">🧠</div>
+                  <div class="activity-content">
+                    <div class="activity-title">AI processed Emma R. session notes → Professional summary</div>
+                    <div class="activity-meta"><span>Intelligence Hub</span></div>
+                  </div>
+                  <div class="activity-time">09:44</div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon booking">📅</div>
+                  <div class="activity-content">
+                    <div class="activity-title">Marcus L. confirmed · Strategy Session Thu 2pm</div>
+                    <div class="activity-meta"><span>Bookings</span></div>
+                  </div>
+                  <div class="activity-time">09:31</div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon workflow">⚡</div>
+                  <div class="activity-content">
+                    <div class="activity-title">Missed-call follow-up sent → 2 leads (Daniel K., Sophie M.)</div>
+                    <div class="activity-meta"><span>Workflows</span></div>
+                  </div>
+                  <div class="activity-time">09:20</div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon ai">🧠</div>
+                  <div class="activity-content">
+                    <div class="activity-title">Action items extracted from 3 client notes</div>
+                    <div class="activity-meta"><span>Intelligence Hub</span></div>
+                  </div>
+                  <div class="activity-time">08:55</div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon workflow">⚡</div>
+                  <div class="activity-content">
+                    <div class="activity-title">Review request sent to 5 completed sessions</div>
+                    <div class="activity-meta"><span>Workflows</span></div>
+                  </div>
+                  <div class="activity-time">08:30</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">AI Queue</div>
+              <span style="font-size:0.65rem;padding:3px 8px;background:var(--gold-pale);color:var(--gold);border:1px solid var(--gold-light);border-radius:2px;font-weight:600;letter-spacing:0.06em">3 PENDING</span>
+            </div>
+            <div style="padding:0">
+              <div class="queue-item" onclick="showPage('intelligence', document.querySelectorAll('.tnav-btn')[1])">
+                <div class="queue-avatar" style="background:#e8f5e9;color:var(--emerald)">ER</div>
+                <div>
+                  <div class="queue-name">Emma Richardson</div>
+                  <div class="queue-course">Strategy Consultation · 45 min</div>
+                </div>
+                <div class="queue-status qs-done">Done</div>
+              </div>
+              <div class="queue-item" onclick="showPage('intelligence', document.querySelectorAll('.tnav-btn')[1])">
+                <div class="queue-avatar" style="background:#e3f2fd;color:#1565c0">MK</div>
+                <div>
+                  <div class="queue-name">Michael Khouri</div>
+                  <div class="queue-course">Financial Review · 60 min</div>
+                </div>
+                <div class="queue-status qs-processing">Processing</div>
+              </div>
+              <div class="queue-item" onclick="showPage('intelligence', document.querySelectorAll('.tnav-btn')[1])">
+                <div class="queue-avatar" style="background:var(--gold-pale);color:var(--gold)">LP</div>
+                <div>
+                  <div class="queue-name">Laura Petrov</div>
+                  <div class="queue-course">Onboarding Session · 30 min</div>
+                </div>
+                <div class="queue-status qs-pending">Pending</div>
+              </div>
+              <div class="queue-item" onclick="showPage('intelligence', document.querySelectorAll('.tnav-btn')[1])">
+                <div class="queue-avatar" style="background:#f3e5f5;color:#7b1fa2">SB</div>
+                <div>
+                  <div class="queue-name">Sophie Brennan</div>
+                  <div class="queue-course">Marketing Workshop · 90 min</div>
+                </div>
+                <div class="queue-status qs-pending">Pending</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming bookings mini -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Today's Schedule</div>
+            <button class="table-action-btn" onclick="showPage('bookings', document.querySelectorAll('.tnav-btn')[2])">View all bookings →</button>
+          </div>
+          <table class="bookings-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Client</th>
+                <th>Session Type</th>
+                <th>Duration</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">10:00 AM</td>
+                <td><div class="client-name">James Okafor</div></td>
+                <td>Business Strategy</td>
+                <td>60 min</td>
+                <td><span class="booking-badge bb-confirmed">Confirmed</span></td>
+              </tr>
+              <tr>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">11:30 AM</td>
+                <td><div class="client-name">Anita Sharma</div></td>
+                <td>Financial Planning</td>
+                <td>45 min</td>
+                <td><span class="booking-badge bb-confirmed">Confirmed</span></td>
+              </tr>
+              <tr>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:0.78rem">2:00 PM</td>
+                <td><div class="client-name">Marcus Leung</div></td>
+                <td>Strategy Session</td>
+                <td>90 min</td>
+                <td><span class="booking-badge bb-pending">Pending</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── INTELLIGENCE HUB ─── -->
+      <div class="page" id="page-intelligence">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Gemini AI · Powered</div>
+            <h1 class="page-title">Intelligence <em>Hub</em></h1>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.75rem;color:var(--emerald);font-weight:500">
+            <div style="width:7px;height:7px;border-radius:50%;background:var(--emerald-light);animation:pulse 2s infinite"></div>
+            Gemini Connected
+          </div>
+        </div>
+
+        <div class="intel-layout">
+          <div>
+            <div class="card" style="margin-bottom:1rem">
+              <div class="card-header">
+                <div class="card-title">Session Notes Input</div>
+                <span style="font-size:0.7rem;color:var(--ink-muted)">Paste raw notes below</span>
+              </div>
+              <div class="card-body">
+                <textarea class="notes-area" id="sessionNotes" placeholder="Paste your raw session notes here...
+
+Example:
+Met with client today. Discussed Q3 goals and revenue targets. They want to increase margins by 15%. Mentioned difficulty with team delegation. Action items: review P&L, schedule team workshop, follow up on pricing strategy by end of month..."></textarea>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Output Document Type</div>
+              </div>
+              <div class="card-body">
+                <div class="doc-type-grid">
+                  <button class="doc-type-btn selected" onclick="selectDocType(this)">
+                    <span class="doc-type-icon">📄</span>
+                    Client Summary
+                  </button>
+                  <button class="doc-type-btn" onclick="selectDocType(this)">
+                    <span class="doc-type-icon">✅</span>
+                    Action Items
+                  </button>
+                  <button class="doc-type-btn" onclick="selectDocType(this)">
+                    <span class="doc-type-icon">📊</span>
+                    Progress Report
+                  </button>
+                  <button class="doc-type-btn" onclick="selectDocType(this)">
+                    <span class="doc-type-icon">📧</span>
+                    Follow-up Email
+                  </button>
+                </div>
+                <button class="process-btn" id="processBtn" onclick="processNotes()">
+                  <span>✦ Generate with Gemini AI</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="height:100%">
+              <div class="card-header">
+                <div class="card-title">Generated Output</div>
+                <div style="display:flex;gap:8px">
+                  <button class="table-action-btn" onclick="copyOutput()">Copy</button>
+                  <button class="table-action-btn" onclick="exportOutput()">Export</button>
+                </div>
+              </div>
+              <div class="output-area">
+                <div class="output-placeholder" id="outputPlaceholder">
+                  <div class="output-placeholder-icon">✦</div>
+                  <div style="font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;color:var(--ink-soft)">Awaiting your notes</div>
+                  <div style="font-size:0.78rem;color:var(--ink-faint);max-width:220px;line-height:1.6">Paste session notes, select document type, and let Gemini transform them into polished client documentation.</div>
+                </div>
+                <div class="ai-spinner" id="aiSpinner">
+                  <div class="spinner-ring"></div>
+                  <div class="spinner-text">Gemini is processing...</div>
+                </div>
+                <div class="output-content" id="outputContent"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── BOOKINGS ─── -->
+      <div class="page" id="page-bookings">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Firebase · Real-Time</div>
+            <h1 class="page-title">Live <em>Bookings</em></h1>
+          </div>
+          <button class="add-booking-btn" onclick="openModal()">+ New Booking</button>
+        </div>
+
+        <div class="bookings-controls">
+          <input type="text" class="search-input" placeholder="Search clients, session types..." oninput="filterBookings(this.value)">
+          <button class="filter-chip active" onclick="filterStatus('all', this)">All</button>
+          <button class="filter-chip" onclick="filterStatus('confirmed', this)">Confirmed</button>
+          <button class="filter-chip" onclick="filterStatus('pending', this)">Pending</button>
+          <button class="filter-chip" onclick="filterStatus('cancelled', this)">Cancelled</button>
+        </div>
+
+        <table class="bookings-table" id="bookingsTable">
+          <thead>
+            <tr>
+              <th>Date & Time</th>
+              <th>Client</th>
+              <th>Session Type</th>
+              <th>Duration</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookingsBody">
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ─── WORKFLOWS ─── -->
+      <div class="page" id="page-workflows">
+        <div class="page-header">
+          <div>
+            <div class="page-eyebrow">Automation Engine</div>
+            <h1 class="page-title">Workflow <em>Automator</em></h1>
+          </div>
+          <div style="font-size:0.78rem;color:var(--ink-muted)">4 active automations</div>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="workflow-card">
+            <div class="wf-header">
+              <div class="wf-title-group">
+                <div class="wf-icon">📞</div>
+                <div>
+                  <div class="wf-title">Missed-Call Follow-Up</div>
+                  <div class="wf-sub">Auto-sends SMS + email within 5 minutes</div>
+                </div>
+              </div>
+              <button class="wf-toggle on" onclick="toggleWorkflow(this)" title="Toggle automation"></button>
+            </div>
+            <div class="wf-body">
+              <div class="wf-stat-row">
+                <div class="wf-stat">
+                  <div class="wf-stat-val">127</div>
+                  <div class="wf-stat-lbl">Triggered</div>
+                </div>
+                <div class="wf-stat">
+                  <div class="wf-stat-val" style="color:var(--emerald)">91%</div>
+                  <div class="wf-stat-lbl">Response</div>
+                </div>
+                <div class="wf-stat">
+                  <div class="wf-stat-val" style="color:var(--gold)">34</div>
+                  <div class="wf-stat-lbl">Converted</div>
+                </div>
+              </div>
+              <button class="wf-run-btn" onclick="runWorkflow('Missed-Call Follow-Up')">▶ Run Manually</button>
+            </div>
+          </div>
+
+          <div class="workflow-card">
+            <div class="wf-header">
+              <div class="wf-title-group">
+                <div class="wf-icon">⭐</div>
+                <div>
+                  <div class="wf-title">Review Request</div>
+                  <div class="wf-sub">Sent 24hrs after session completion</div>
+                </div>
+              </div>
+              <button class="wf-toggle on" onclick="toggleWorkflow(this)" title="Toggle automation"></button>
+            </div>
+            <div class="wf-body">
+              <div class="wf-stat-row">
+                <div class="wf-stat">
+                  <div class="wf-stat-val">89</div>
+                  <div class="wf-stat-lbl">Sent</div>
+                </div>
+                <div class="wf-stat">
+                  <div class="wf-stat-val" style="color:var(--emerald)">4.9★</div>
+                  <div class="wf-stat-lbl">Avg Rating</div>
+                </div>
+                <div class="wf-stat">
+                  <div class="wf-stat-val" style="color:var(--gold)">62%</div>
+                  <div class="wf-stat-lbl">Completion</div>
+                </div>
+              </div>
+              <button class="wf-run-btn" onclick="runWorkflow('Review Request')">▶ Run Manually</button>
+            </div>
+          </div>
+
+          <div class="workflow-card">
+            <div class="wf-header">
+              <div class="wf-title-group">
+                <div class="wf-icon">🔔</div>
+                <div>
+                  <div class="wf-title">Booking Reminder</div>
+                  <div class="wf-sub">SMS sent 24hrs and 1hr before session</div>
+                </div>
+              </div>
+              <button class="wf-toggle on" onclick="toggleWorkflow(this)" title="Toggle automation"></button>
+            </div>
+            <div class="wf-body">
+              <div class="wf-stat-row">
+                <div class="wf-stat">
+                  <div class="wf-stat-val">214</div>
+                  <div class="wf-stat-lbl">Sent</div>
+                </div>
+                <div class="wf-stat">
+                  <div class="wf-stat-val" style="color:var(--emerald)">97%</div>
+                  <div class="wf-stat-lbl">Delivery</div>
+                </div>
+                <div class="wf-stat">
+                  <div class="wf-stat-val" style="color:var(--gold)">8%</div>
+                  <div class="wf-stat-lbl">No-Show ↓</div>
+                </div>
+              </div>
+              <button class="wf-run-btn" onclick="runWorkflow('Booking Reminder')">▶ Run Manually</button>
+            </div>
+          </div>
+
+          <div class="workflow-card">
+            <div class="wf-header">
+              <div class="wf-title-group">
+                <div class="wf-icon">📋</div>
+                <div>
+                  <div class="wf-title">Intake Form</div>
+                  <div class="wf-sub">Sent upon new booking confirmation</div>
+                </div>
+              </div>
+              <button class="wf-toggle" onclick="toggleWorkflow(this)" title="Toggle automation"></button>
+            </div>
+            <div class="wf-body">
+              <div class="wf-stat-row">
+                <div class="wf-stat">
+                  <div class="wf-stat-val">43</div>
+                  <div class="wf-stat-lbl">Sent</div>
+                </div>
+                <div class="wf-stat">
+                  <div class="wf-stat-val" style="color:var(--slate)">—</div>
+                  <div class="wf-stat-lbl">Response</div>
+                </div>
+                <div class="wf-stat">
+                  <div class="wf-stat-val" style="color:var(--slate)">Off</div>
+                  <div class="wf-stat-lbl">Status</div>
+                </div>
+              </div>
+              <button class="wf-run-btn" onclick="runWorkflow('Intake Form')">▶ Run Manually</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Run log -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Automation Log</div>
+            <span style="font-size:0.7rem;color:var(--ink-muted)">Last 24 hours</span>
+          </div>
+          <div id="runLog" class="run-log">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL ─── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title">New Booking</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="field-group">
+          <label class="field-label">Client Name</label>
+          <input type="text" class="field-input" id="newClient" placeholder="Full name">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Session Type</label>
+          <input type="text" class="field-input" id="newType" placeholder="e.g. Strategy Session">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Date</label>
+          <input type="date" class="field-input" id="newDate">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Time</label>
+          <input type="time" class="field-input" id="newTime">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Duration</label>
+          <input type="text" class="field-input" id="newDuration" placeholder="e.g. 60 min">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Status</label>
+          <select class="field-input" id="newStatus">
+            <option value="confirmed">Confirmed</option>
+            <option value="pending">Pending</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveBooking()">Save Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOASTS ─── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════ STATE ═══════════
+let bookings = [
+  { id:1, datetime:'2025-04-22 10:00', client:'James Okafor', type:'Business Strategy', duration:'60 min', status:'confirmed' },
+  { id:2, datetime:'2025-04-22 11:30', client:'Anita Sharma', type:'Financial Planning', duration:'45 min', status:'confirmed' },
+  { id:3, datetime:'2025-04-22 14:00', client:'Marcus Leung', type:'Strategy Session', duration:'90 min', status:'pending' },
+  { id:4, datetime:'2025-04-23 09:00', client:'Emma Richardson', type:'Coaching Call', duration:'60 min', status:'confirmed' },
+  { id:5, datetime:'2025-04-23 13:00', client:'Daniel Kim', type:'Brand Strategy', duration:'45 min', status:'pending' },
+  { id:6, datetime:'2025-04-24 10:30', client:'Laura Petrov', type:'Onboarding', duration:'30 min', status:'confirmed' },
+  { id:7, datetime:'2025-04-24 15:00', client:'Sophie Brennan', type:'Marketing Workshop', duration:'90 min', status:'cancelled' },
+];
+
+let currentFilter = 'all';
+let runLogs = [
+  { time:'09:42', status:'success', msg:'Missed-call follow-up → Daniel K., Sophie M.', result:'2 sent' },
+  { time:'09:20', status:'success', msg:'Review request → Emma R., James O.', result:'2 sent' },
+  { time:'08:55', status:'success', msg:'Booking reminder → Anita S. (11:30 AM session)', result:'Delivered' },
+  { time:'08:30', status:'success', msg:'AI session notes processed × 3', result:'Complete' },
+  { time:'07:15', status:'fail', msg:'Intake form → Michael K. (email bounce)', result:'Failed' },
+  { time:'06:00', status:'success', msg:'Daily digest generated → owner@business.com', result:'Sent' },
+];
+
+let selectedDocType = 'Client Summary';
+const sampleOutputs = {
+  'Client Summary': {
+    title: 'Client Session Summary',
+    content: `
+      <div class="output-section-title">📄 Client Session Summary <span style="font-size:0.7rem;color:var(--ink-muted);font-weight:400;margin-left:auto;font-family:'JetBrains Mono',monospace">Generated by Gemini AI</span></div>
+      <p style="margin-bottom:16px">This session focused on Q3 strategic objectives and revenue optimisation. The client expressed a clear goal of increasing profit margins by 15% through improved pricing strategy and operational efficiency.</p>
+      <p style="margin-bottom:16px"><strong>Key Discussion Points:</strong> Team delegation challenges were identified as a primary bottleneck. The client acknowledged difficulty in releasing control of client-facing tasks, which is limiting growth capacity. A structured delegation framework was proposed.</p>
+      <p>Pricing strategy review is scheduled to follow after P&L analysis. Client is motivated and engaged — strong alignment on Q3 milestones.</p>
+    `
+  },
+  'Action Items': {
+    title: 'Action Items Extracted',
+    content: `
+      <div class="output-section-title">✅ Action Items <span style="font-size:0.7rem;color:var(--ink-muted);font-weight:400;margin-left:auto;font-family:'JetBrains Mono',monospace">Generated by Gemini AI</span></div>
+      <ul class="action-items-list">
+        <li>Review Q3 P&L and send summary to client by Friday EOD</li>
+        <li>Schedule team delegation workshop for Week 3 — confirm venue and 5 team members</li>
+        <li>Prepare revised pricing strategy document by 30th — include 3 tiered options</li>
+        <li>Follow up on revenue margin targets — book 2-week check-in call</li>
+        <li>Send resource on delegation frameworks (HBR article + template spreadsheet)</li>
+      </ul>
+    `
+  },
+  'Progress Report': {
+    title: 'Progress Report',
+    content: `
+      <div class="output-section-title">📊 Session Progress Report <span style="font-size:0.7rem;color:var(--ink-muted);font-weight:400;margin-left:auto;font-family:'JetBrains Mono',monospace">Generated by Gemini AI</span></div>
+      <p style="margin-bottom:16px"><strong>Session #4 of 6 · Q3 Engagement</strong></p>
+      <p style="margin-bottom:12px">Progress against stated goals: <strong style="color:var(--emerald)">On track ↑</strong></p>
+      <p style="margin-bottom:16px">Revenue margin target (15% increase): Framework established. Pricing review pending completion of P&L. Est. completion: 2 weeks.</p>
+      <p style="margin-bottom:16px">Team structure: Delegation challenge identified and prioritised. Workshop scheduled. ETA to resolution: 3–4 weeks.</p>
+      <p style="color:var(--gold);font-weight:600;font-size:0.82rem">Next session: Pricing strategy review and delegation progress check-in.</p>
+    `
+  },
+  'Follow-up Email': {
+    title: 'Follow-up Email Draft',
+    content: `
+      <div class="output-section-title">📧 Follow-up Email Draft <span style="font-size:0.7rem;color:var(--ink-muted);font-weight:400;margin-left:auto;font-family:'JetBrains Mono',monospace">Generated by Gemini AI</span></div>
+      <p style="margin-bottom:8px;font-size:0.75rem;color:var(--ink-muted)">TO: client@example.com &nbsp;·&nbsp; SUBJECT: Session Recap + Next Steps</p>
+      <hr style="border:none;border-top:1px solid var(--rule);margin-bottom:14px">
+      <p style="margin-bottom:12px">Hi [Client Name],</p>
+      <p style="margin-bottom:12px">Thank you for today's session — it was a productive conversation and I'm excited about the direction we've set for Q3.</p>
+      <p style="margin-bottom:8px"><strong>Here's what we agreed on:</strong></p>
+      <p style="margin-bottom:12px">I'll send through the P&L review and a tiered pricing strategy document by Friday. On your end, please block time to confirm team members for the delegation workshop — we're targeting Week 3.</p>
+      <p style="margin-bottom:12px">I'll also send a delegation framework resource separately today.</p>
+      <p style="margin-bottom:6px">Looking forward to our next session,<br><strong>Your Name</strong></p>
+    `
+  }
+};
+
+// ═══════════ NAVIGATION ═══════════
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tnav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    document.querySelectorAll('.tnav-btn').forEach(b => {
+      if (b.textContent.toLowerCase().includes(name.toLowerCase().slice(0,4))) b.classList.add('active');
+    });
+  }
+}
+
+// ═══════════ LANDING → APP ═══════════
+function launchApp() {
+  const landing = document.getElementById('landing');
+  landing.style.transition = 'opacity 0.4s ease';
+  landing.style.opacity = '0';
+  setTimeout(() => {
+    landing.style.display = 'none';
+    const app = document.getElementById('app');
+    app.classList.add('visible');
+    app.style.opacity = '0';
+    app.style.transition = 'opacity 0.4s ease';
+    setTimeout(() => { app.style.opacity = '1'; }, 20);
+    renderBookings();
+    renderRunLog();
+    toast('Welcome back · Nexus AI is ready', 'success');
+  }, 420);
+}
+
+// ═══════════ BOOKINGS ═══════════
+function renderBookings() {
+  const tbody = document.getElementById('bookingsBody');
+  const filtered = currentFilter === 'all'
+    ? bookings
+    : bookings.filter(b => b.status === currentFilter);
+  const search = document.querySelector('.search-input')?.value?.toLowerCase() || '';
+  const shown = filtered.filter(b =>
+    b.client.toLowerCase().includes(search) || b.type.toLowerCase().includes(search)
+  );
+
+  tbody.innerHTML = shown.map(b => {
+    const [date, time] = b.datetime.split(' ');
+    const d = new Date(date);
+    const dateStr = d.toLocaleDateString('en-AU', { weekday:'short', month:'short', day:'numeric' });
+    const badgeClass = b.status === 'confirmed' ? 'bb-confirmed' : b.status === 'pending' ? 'bb-pending' : 'bb-cancelled';
+    return `<tr>
+      <td>
+        <div style="font-size:0.82rem;font-weight:500">${dateStr}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--ink-muted)">${time}</div>
+      </td>
+      <td><div class="client-name">${b.client}</div></td>
+      <td>${b.type}</td>
+      <td style="font-size:0.78rem;color:var(--ink-muted)">${b.duration}</td>
+      <td><span class="booking-badge ${badgeClass}">${b.status}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="table-action-btn" onclick="changeStatus(${b.id})">Status</button>
+          <button class="table-action-btn" onclick="deleteBooking(${b.id})" style="color:var(--crimson)">✕</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--ink-muted);font-size:0.85rem">No bookings match your filter.</td></tr>`;
+}
+
+function filterStatus(status, btn) {
+  currentFilter = status;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderBookings();
+}
+
+function filterBookings(val) { renderBookings(); }
+
+function changeStatus(id) {
+  const b = bookings.find(x => x.id === id);
+  if (!b) return;
+  const order = ['confirmed','pending','cancelled'];
+  b.status = order[(order.indexOf(b.status)+1) % order.length];
+  renderBookings();
+  toast(`${b.client} → ${b.status}`);
+}
+
+function deleteBooking(id) {
+  const b = bookings.find(x => x.id === id);
+  if (!b) return;
+  bookings = bookings.filter(x => x.id !== id);
+  renderBookings();
+  toast(`Booking removed: ${b.client}`, 'error');
+}
+
+// ═══════════ MODAL ═══════════
+function openModal() {
+  document.getElementById('modalOverlay').classList.add('visible');
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('newDate').value = today;
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('visible');
+}
+
+function saveBooking() {
+  const client = document.getElementById('newClient').value.trim();
+  const type = document.getElementById('newType').value.trim();
+  const date = document.getElementById('newDate').value;
+  const time = document.getElementById('newTime').value;
+  const duration = document.getElementById('newDuration').value;
+  const status = document.getElementById('newStatus').value;
+
+  if (!client || !date) { toast('Please fill in client name and date', 'error'); return; }
+
+  const maxId = bookings.reduce((m, b) => Math.max(m, b.id), 0);
+  bookings.push({ id: maxId+1, datetime: `${date} ${time || '09:00'}`, client, type: type || 'Session', duration: duration || '60 min', status });
+  bookings.sort((a,b) => a.datetime.localeCompare(b.datetime));
+  renderBookings();
+  closeModal({target: document.getElementById('modalOverlay')});
+  toast(`Booking saved: ${client}`, 'success');
+}
+
+// ═══════════ INTELLIGENCE HUB ═══════════
+function selectDocType(btn) {
+  document.querySelectorAll('.doc-type-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedDocType = btn.textContent.trim().replace(/^[^\w]+/, '');
+}
+
+function processNotes() {
+  const notes = document.getElementById('sessionNotes').value.trim();
+  if (!notes) { toast('Please paste some session notes first', 'error'); return; }
+
+  const placeholder = document.getElementById('outputPlaceholder');
+  const spinner = document.getElementById('aiSpinner');
+  const outputContent = document.getElementById('outputContent');
+
+  placeholder.style.display = 'none';
+  outputContent.classList.remove('visible');
+  spinner.classList.add('visible');
+  document.getElementById('processBtn').disabled = true;
+
+  const output = sampleOutputs[selectedDocType] || sampleOutputs['Client Summary'];
+  setTimeout(() => {
+    spinner.classList.remove('visible');
+    outputContent.innerHTML = output.content;
+    outputContent.classList.add('visible');
+    document.getElementById('processBtn').disabled = false;
+    toast('Document generated successfully', 'success');
+  }, 2200);
+}
+
+function copyOutput() {
+  const el = document.getElementById('outputContent');
+  if (!el.classList.contains('visible')) { toast('Nothing to copy yet', 'error'); return; }
+  navigator.clipboard.writeText(el.innerText).then(() => toast('Copied to clipboard', 'success'));
+}
+
+function exportOutput() {
+  const el = document.getElementById('outputContent');
+  if (!el.classList.contains('visible')) { toast('Nothing to export yet', 'error'); return; }
+  toast('Export initiated (PDF in production)', 'success');
+}
+
+// ═══════════ WORKFLOWS ═══════════
+function toggleWorkflow(btn) {
+  btn.classList.toggle('on');
+  const isOn = btn.classList.contains('on');
+  const title = btn.closest('.workflow-card').querySelector('.wf-title').textContent;
+  const off3 = btn.closest('.wf-body')?.querySelectorAll('.wf-stat-val')[2];
+  if (off3 && off3.textContent === 'Off') off3.textContent = 'On';
+  else if (off3) off3.textContent = isOn ? 'On' : 'Off';
+  toast(`${title} ${isOn ? 'enabled' : 'disabled'}`);
+}
+
+function runWorkflow(name) {
+  addLog(name + ' · manual trigger', 'pending');
+  toast(`Running: ${name}...`);
+  setTimeout(() => {
+    updateLastLog('success');
+    toast(`${name} completed`, 'success');
+  }, 1800);
+}
+
+function renderRunLog() {
+  const el = document.getElementById('runLog');
+  el.innerHTML = runLogs.map(l => `
+    <div class="log-entry">
+      <div class="log-time">${l.time}</div>
+      <div class="log-status ls-${l.status}"></div>
+      <div class="log-msg">${l.msg}</div>
+      <div class="log-result">${l.result}</div>
+    </div>`).join('');
+}
+
+function addLog(msg, status) {
+  const now = new Date();
+  const time = now.toLocaleTimeString('en-AU', { hour:'2-digit', minute:'2-digit', hour12:false });
+  runLogs.unshift({ time, status, msg, result: status === 'pending' ? 'Running...' : 'Done' });
+  renderRunLog();
+}
+
+function updateLastLog(status) {
+  if (runLogs.length > 0) {
+    runLogs[0].status = status;
+    runLogs[0].result = status === 'success' ? 'Complete' : 'Failed';
+  }
+  renderRunLog();
+}
+
+// ═══════════ TOAST ═══════════
+function toast(msg, type = '') {
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icon = type === 'success' ? '✓' : type === 'error' ? '✕' : '✦';
+  el.innerHTML = `<span>${icon}</span> ${msg}`;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.3s, transform 0.3s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(10px)';
+    setTimeout(() => el.remove(), 320);
+  }, 3200);
+}
+</script>
+</body>
+</html>
